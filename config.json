@@ -1,0 +1,23 @@
+{
+  "analyzer": {
+    "include_patterns": [
+      "*.py"
+    ],
+    "exclude_patterns": [
+      "__pycache__",
+      ".git",
+      "venv",
+      "env"
+    ]
+  },
+  "output": {
+    "format": "text",
+    "verbose": false,
+    "include_metrics": true
+  },
+  "analysis": {
+    "check_complexity": true,
+    "check_documentation": true,
+    "check_imports": true
+  }
+}
