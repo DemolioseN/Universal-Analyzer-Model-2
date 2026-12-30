@@ -1,0 +1,12 @@
+================================================================================
+UNIVERSAL ANALYZER REPORT
+================================================================================
+
+FILE ANALYSIS
+--------------------------------------------------------------------------------
+File: tests/fixtures/ai_eval/branchy.py
+Lines: 7
+Aggregate cyclomatic complexity: 7
+
+FUNCTIONS
+- classify (lines 1-7): cyclomatic complexity 6

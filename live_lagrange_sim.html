@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Live N-Body Solar System</title>
+    <style>
+      :root {
+        --bg: #040b14;
+        --panel: rgba(14, 24, 35, 0.92);
+        --panel-2: rgba(22, 34, 48, 0.85);
+        --text: #edf6ff;
+        --muted: #a7bfd8;
+        --accent: #7dd3fc;
+        --sun: #ffd166;
+        --planet: #7dd3fc;
+        --moon: #d1d5db;
+        --asteroid: #cbd5e1;
+      }
+
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        height: 100%;
+        background: radial-gradient(circle at center, #0d1728 0%, var(--bg) 44%, #02070d 100%);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      body {
+        display: grid;
+        place-items: center;
+      }
+
+      .panel {
+        width: min(98vw, 1280px);
+        background: var(--panel);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 28px 60px rgba(0, 0, 0, 0.45);
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        padding: 14px 18px;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        background: rgba(10, 18, 28, 0.8);
+      }
+
+      .title-wrap h1 {
+        margin: 0;
+        font-size: 1.05rem;
+      }
+
+      .title-wrap small {
+        color: var(--muted);
+      }
+
+      .controls {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+      }
+
+      .toggle-row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .check {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+
+      button, select, input {
+        font: inherit;
+      }
+
+      button {
+        border: 1px solid rgba(255,255,255,0.12);
+        background: var(--panel-2);
+        color: var(--text);
+        border-radius: 10px;
+        padding: 8px 12px;
+        cursor: pointer;
+      }
+
+      button:hover {
+        border-color: rgba(125, 211, 252, 0.8);
+      }
+
+      select {
+        background: var(--panel-2);
+        color: var(--text);
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 10px;
+        padding: 8px 10px;
+      }
+
+      .slider-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+
+      input[type="range"] {
+        accent-color: var(--accent);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 260px;
+      }
+
+      canvas {
+        display: block;
+        width: 100%;
+        height: 760px;
+        cursor: grab;
+        touch-action: none;
+        background: linear-gradient(180deg, rgba(8,12,18,0.96), rgba(3,7,12,0.98));
+      }
+
+      .sidebar {
+        padding: 14px 14px 10px;
+        background: rgba(9, 14, 22, 0.88);
+        border-left: 1px solid rgba(255,255,255,0.08);
+      }
+
+      .sidebar h2 {
+        margin: 0 0 10px;
+        font-size: 0.92rem;
+      }
+
+      .legend {
+        display: grid;
+        gap: 6px;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+
+      .stats {
+        margin-top: 16px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(255,255,255,0.08);
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      .stats div {
+        margin-bottom: 6px;
+      }
+
+      .axis-dot {
+        position: absolute;
+        width: 2px;
+        height: 2px;
+        background: rgba(255,255,255,0.35);
+        border-radius: 50%;
+        pointer-events: none;
+      }
+
+      @media (max-width: 980px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .sidebar {
+          border-left: none;
+          border-top: 1px solid rgba(255,255,255,0.08);
+        }
+        canvas {
+          height: 560px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="panel">
+      <div class="header">
+        <div class="title-wrap">
+          <h1>Live N-Body Solar System</h1>
+          <small>Current-state orbit prediction</small>
+        </div>
+
+        <div class="controls">
+          <button id="toggleSim">Pause</button>
+          <button id="resetSim">Reset</button>
+          <select id="presetSelect">
+            <option value="solar">Solar System</option>
+            <option value="lagrange">Lagrange Demo</option>
+            <option value="inner">Inner Planets</option>
+            <option value="outer">Outer Planets</option>
+          </select>
+
+          <div class="toggle-row">
+            <label class="check"><input id="labelToggle" type="checkbox" checked /> Labels</label>
+            <label class="check"><input id="predictToggle" type="checkbox" checked /> Predictive path</label>
+            <label class="check"><input id="liveToggle" type="checkbox" checked /> Live current state</label>
+            <label class="check"><input id="earthViewToggle" type="checkbox" /> Earth view</label>
+          </div>
+
+          <div class="slider-wrap">
+            <label for="speedControl">Speed</label>
+            <input id="speedControl" type="range" min="1" max="200" value="45" />
+          </div>
+          <div class="slider-wrap">
+            <label for="trailControl">Trails</label>
+            <input id="trailControl" type="range" min="20" max="250" value="120" />
+          </div>
+          <div class="slider-wrap">
+            <label for="zoomControl">Zoom</label>
+            <input id="zoomControl" type="range" min="40" max="180" value="100" />
+          </div>
+          <div class="slider-wrap">
+            <label for="predictDaysControl">Future</label>
+            <input id="predictDaysControl" type="range" min="1" max="90" value="30" />
+          </div>
+        </div>
+      </div>
+
+      <div class="layout">
+        <canvas id="simCanvas" width="1024" height="760"></canvas>
+
+        <aside class="sidebar">
+          <h2>System</h2>
+          <div class="legend" id="legend"></div>
+          <div class="stats">
+            <div id="statBodies">Bodies: 0</div>
+            <div id="statScale">Scale: 1 AU</div>
+            <div id="statTime">Simulation time: 0 days</div>
+            <div id="statLive">Live epoch: --</div>
+            <div id="statSimDate">Simulated date/time: --</div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <script>
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+      const legendEl = document.getElementById('legend');
+      const bodiesStat = document.getElementById('statBodies');
+      const timeStat = document.getElementById('statTime');
+      const liveStat = document.getElementById('statLive');
+      const simulatedDateStat = document.getElementById('statSimDate');
+      const toggleSimBtn = document.getElementById('toggleSim');
+      const resetBtn = document.getElementById('resetSim');
+      const presetSelect = document.getElementById('presetSelect');
+      const speedControl = document.getElementById('speedControl');
+      const trailControl = document.getElementById('trailControl');
+      const zoomControl = document.getElementById('zoomControl');
+      const predictDaysControl = document.getElementById('predictDaysControl');
+      const labelToggle = document.getElementById('labelToggle');
+      const predictToggle = document.getElementById('predictToggle');
+      const liveToggle = document.getElementById('liveToggle');
+      const earthViewToggle = document.getElementById('earthViewToggle');
+
+      const G = 6.674e-11;
+      const AU = 1.496e11;
+      const DAY = 86400;
+      const SOFTENING = 1e8;
+      const SUN_MASS = 1.98847e30;
+      const SOLAR_SYSTEM_EPOCH = new Date();
+      let running = true;
+      let simTimeSeconds = 0;
+      let bodies = [];
+      let currentPreset = 'solar';
+      let zoomFactor = 1.0;
+      let futurePrediction = [];
+      let showLabels = true;
+      let showPrediction = true;
+      let useLiveState = true;
+      let useEarthView = false;
+      let viewOffsetX = 0;
+      let viewOffsetY = 0;
+      let panPointer = null;
+
+      function orbitalSpeedFromRadius(radius) {
+        return Math.sqrt((G * SUN_MASS) / radius);
+      }
+
+      function getCurrentEpochSeconds() {
+        return Date.now() / 1000;
+      }
+
+      function buildBodyDefinition(name, color, mass, radius, orbitRadius, periodDays, phaseDeg, parent = 'Sun', relativeRadius = 0, relativePeriodDays = 0, trailColor = null, rotationDays = null) {
+        return {
+          name,
+          color,
+          mass,
+          radius,
+          orbitRadius,
+          periodDays,
+          phaseDeg,
+          parent,
+          relativeRadius,
+          relativePeriodDays,
+          trailColor: trailColor || color,
+          rotationDays: rotationDays || Math.max(1, periodDays * 0.5),
+        };
+      }
+
+      function snapshotPrediction(list, steps, dtSeconds) {
+        const predicted = list.map(body => ({
+          name: body.name,
+          color: body.color,
+          x: body.x,
+          y: body.y,
+          vx: body.vx,
+          vy: body.vy,
+          trail: body.trail.slice()
+        }));
+
+        const sim = predicted.map(body => ({ ...body, trail: body.trail.slice() }));
+        for (let i = 0; i < steps; i++) {
+          const acc = computeAccelerations(sim);
+          for (let j = 0; j < sim.length; j++) {
+            const b = sim[j];
+            b.x += b.vx * dtSeconds + 0.5 * acc[j].x * dtSeconds * dtSeconds;
+            b.y += b.vy * dtSeconds + 0.5 * acc[j].y * dtSeconds * dtSeconds;
+            b.vx += 0.5 * acc[j].x * dtSeconds;
+            b.vy += 0.5 * acc[j].y * dtSeconds;
+          }
+          const nextAcc = computeAccelerations(sim);
+          for (let j = 0; j < sim.length; j++) {
+            const b = sim[j];
+            b.vx += 0.5 * nextAcc[j].x * dtSeconds;
+            b.vy += 0.5 * nextAcc[j].y * dtSeconds;
+            b.trail.push({ x: b.x, y: b.y });
+          }
+        }
+        return sim;
+      }
+
+      function buildPresetBodies(preset) {
+        const catalog = {
+          lagrange: [
+            buildBodyDefinition('Sun', '#ffd166', SUN_MASS, 18, 0, 365 * 100, 0, 'Sun'),
+            buildBodyDefinition('Earth', '#4fc3f7', 5.972e24, 7, AU, 365.25, 0, 'Sun'),
+            buildBodyDefinition('EarthTrojan', '#c084fc', 1e10, 5, AU, 365.25, 60, 'Sun')
+          ],
+          inner: [
+            buildBodyDefinition('Sun', '#ffd166', SUN_MASS, 18, 0, 365 * 100, 0, 'Sun'),
+            buildBodyDefinition('Mercury', '#b8b6c8', 3.301e23, 5, 0.387 * AU, 87.97, 0, 'Sun'),
+            buildBodyDefinition('Venus', '#d9c08c', 4.867e24, 6, 0.723 * AU, 224.7, 0, 'Sun'),
+            buildBodyDefinition('Earth', '#4fc3f7', 5.972e24, 7, AU, 365.25, 0, 'Sun'),
+            buildBodyDefinition('Mars', '#d97706', 6.39e23, 5.5, 1.524 * AU, 687.0, 0, 'Sun'),
+            buildBodyDefinition('Moon', '#d1d5db', 7.342e22, 3, 3.844e8, 27.3, 0, 'Earth', 3.844e8, 27.3)
+          ],
+          outer: [
+            buildBodyDefinition('Sun', '#ffd166', SUN_MASS, 18, 0, 365 * 100, 0, 'Sun'),
+            buildBodyDefinition('Jupiter', '#e0a96d', 1.898e27, 11, 5.2 * AU, 4332.59, 0, 'Sun'),
+            buildBodyDefinition('Saturn', '#f5d38e', 5.683e26, 10, 9.58 * AU, 10759.22, 0, 'Sun'),
+            buildBodyDefinition('Uranus', '#7dd3fc', 8.681e25, 9, 19.2 * AU, 30688.5, 0, 'Sun'),
+            buildBodyDefinition('Neptune', '#60a5fa', 1.024e26, 9, 30.1 * AU, 60182.0, 0, 'Sun'),
+            buildBodyDefinition('Io', '#e8b866', 8.932e22, 3.2, 4.217e8, 1.769, 0, 'Jupiter', 4.217e8, 1.769),
+            buildBodyDefinition('Europa', '#cbd5e1', 4.8e22, 3, 6.709e8, 3.551, 0, 'Jupiter', 6.709e8, 3.551),
+            buildBodyDefinition('Ganymede', '#a8c1d9', 1.482e23, 3.5, 1.0704e9, 7.155, 45, 'Jupiter', 1.0704e9, 7.155),
+            buildBodyDefinition('Callisto', '#9ca3af', 1.076e23, 3.2, 1.8827e9, 16.689, 90, 'Jupiter', 1.8827e9, 16.689),
+            buildBodyDefinition('Mimas', '#d6d3d1', 3.75e19, 2.5, 1.85539e8, 0.942, 0, 'Saturn', 1.85539e8, 0.942),
+            buildBodyDefinition('Enceladus', '#e5e7eb', 1.08e20, 2.7, 2.37948e8, 1.370, 45, 'Saturn', 2.37948e8, 1.370),
+            buildBodyDefinition('Tethys', '#cbd5e1', 6.17e20, 2.8, 2.94619e8, 1.888, 90, 'Saturn', 2.94619e8, 1.888),
+            buildBodyDefinition('Dione', '#d1d5db', 1.095e21, 2.8, 3.77396e8, 2.737, 135, 'Saturn', 3.77396e8, 2.737),
+            buildBodyDefinition('Rhea', '#bfc7d1', 2.306e21, 3, 5.27108e8, 4.518, 180, 'Saturn', 5.27108e8, 4.518),
+            buildBodyDefinition('Titan', '#f5d0fe', 1.345e23, 3.5, 1.22187e9, 15.945, 225, 'Saturn', 1.22187e9, 15.945),
+            buildBodyDefinition('Iapetus', '#d6d3d1', 1.806e21, 3, 3.56082e9, 79.32, 270, 'Saturn', 3.56082e9, 79.32),
+            buildBodyDefinition('Ceres', '#cbd5e1', 9.383e20, 3, 2.77 * AU, 1680.0, 0, 'Sun'),
+            buildBodyDefinition('Vesta', '#e2e8f0', 2.59e20, 2.5, 2.36 * AU, 1326.0, 0, 'Sun')
+          ],
+          solar: [
+            buildBodyDefinition('Sun', '#ffd166', SUN_MASS, 18, 0, 365 * 100, 0, 'Sun'),
+            buildBodyDefinition('Mercury', '#b8b6c8', 3.301e23, 5, 0.387 * AU, 87.97, 0, 'Sun'),
+            buildBodyDefinition('Venus', '#d9c08c', 4.867e24, 6, 0.723 * AU, 224.7, 0, 'Sun'),
+            buildBodyDefinition('Earth', '#4fc3f7', 5.972e24, 7, AU, 365.25, 0, 'Sun'),
+            buildBodyDefinition('Mars', '#d97706', 6.39e23, 5.5, 1.524 * AU, 687.0, 0, 'Sun'),
+            buildBodyDefinition('Jupiter', '#e0a96d', 1.898e27, 12, 5.2 * AU, 4332.59, 0, 'Sun'),
+            buildBodyDefinition('Saturn', '#f5d38e', 5.683e26, 11, 9.58 * AU, 10759.22, 0, 'Sun'),
+            buildBodyDefinition('Uranus', '#7dd3fc', 8.681e25, 9.5, 19.2 * AU, 30688.5, 0, 'Sun'),
+            buildBodyDefinition('Neptune', '#60a5fa', 1.024e26, 9.5, 30.1 * AU, 60182.0, 0, 'Sun'),
+            buildBodyDefinition('Moon', '#d1d5db', 7.342e22, 5, 3.844e8, 27.3, 0, 'Earth', 3.844e8, 27.3, '#d1d5db', 27.3),
+            buildBodyDefinition('Io', '#e8b866', 8.932e22, 3.2, 4.217e8, 1.769, 0, 'Jupiter', 4.217e8, 1.769),
+            buildBodyDefinition('Europa', '#cbd5e1', 4.8e22, 4, 6.709e8, 3.551, 0, 'Jupiter', 6.709e8, 3.551, '#cbd5e1', 3.551),
+            buildBodyDefinition('Ganymede', '#a8c1d9', 1.482e23, 3.5, 1.0704e9, 7.155, 45, 'Jupiter', 1.0704e9, 7.155),
+            buildBodyDefinition('Callisto', '#9ca3af', 1.076e23, 3.2, 1.8827e9, 16.689, 90, 'Jupiter', 1.8827e9, 16.689),
+            buildBodyDefinition('Mimas', '#d6d3d1', 3.75e19, 2.5, 1.85539e8, 0.942, 0, 'Saturn', 1.85539e8, 0.942),
+            buildBodyDefinition('Enceladus', '#e5e7eb', 1.08e20, 2.7, 2.37948e8, 1.370, 45, 'Saturn', 2.37948e8, 1.370),
+            buildBodyDefinition('Tethys', '#cbd5e1', 6.17e20, 2.8, 2.94619e8, 1.888, 90, 'Saturn', 2.94619e8, 1.888),
+            buildBodyDefinition('Dione', '#d1d5db', 1.095e21, 2.8, 3.77396e8, 2.737, 135, 'Saturn', 3.77396e8, 2.737),
+            buildBodyDefinition('Rhea', '#bfc7d1', 2.306e21, 3, 5.27108e8, 4.518, 180, 'Saturn', 5.27108e8, 4.518),
+            buildBodyDefinition('Titan', '#f5d0fe', 1.345e23, 3.5, 1.22187e9, 15.945, 225, 'Saturn', 1.22187e9, 15.945),
+            buildBodyDefinition('Iapetus', '#d6d3d1', 1.806e21, 3, 3.56082e9, 79.32, 270, 'Saturn', 3.56082e9, 79.32),
+            buildBodyDefinition('Ceres', '#cbd5e1', 9.383e20, 3, 2.77 * AU, 1680.0, 0, 'Sun', 0, 0, '#cbd5e1', 9),
+            buildBodyDefinition('Vesta', '#e2e8f0', 2.59e20, 2.5, 2.36 * AU, 1326.0, 0, 'Sun', 0, 0, '#e2e8f0', 5.4),
+            buildBodyDefinition('Pallas', '#e2e8f0', 2.11e20, 2.3, 2.77 * AU, 1687.0, 45, 'Sun', 0, 0, '#e2e8f0', 7.8)
+          ]
+        };
+
+        return catalog[preset] || catalog.solar;
+      }
+
+      function placeOrbitingBody(body, centralBody, nowSeconds) {
+        const periodSeconds = body.periodDays * DAY;
+        const livePhase = (nowSeconds / periodSeconds + body.phaseDeg / 360.0) * 2 * Math.PI;
+        const radius = body.parent === 'Sun' ? body.orbitRadius : body.relativeRadius;
+        const speed = body.parent === 'Sun' ? orbitalSpeedFromRadius(radius) : Math.sqrt((G * (centralBody ? centralBody.mass : SUN_MASS)) / radius);
+
+        let x = 0;
+        let y = 0;
+
+        if (body.parent === 'Sun') {
+          x = Math.cos(livePhase) * radius;
+          y = Math.sin(livePhase) * radius;
+        } else if (centralBody) {
+          x = centralBody.x + Math.cos(livePhase) * radius;
+          y = centralBody.y + Math.sin(livePhase) * radius;
+        }
+
+        const tangentX = -Math.sin(livePhase);
+        const tangentY = Math.cos(livePhase);
+        const vx = (centralBody ? centralBody.vx : 0) + tangentX * speed;
+        const vy = (centralBody ? centralBody.vy : 0) + tangentY * speed;
+
+        return {
+          name: body.name,
+          mass: body.mass,
+          radius: body.radius,
+          color: body.color,
+          trailColor: body.trailColor,
+          x,
+          y,
+          vx,
+          vy,
+          trail: [],
+          parent: body.parent,
+          periodDays: body.periodDays,
+          phaseDeg: body.phaseDeg,
+          orbitRadius: body.orbitRadius,
+          relativeRadius: body.relativeRadius,
+          rotationDays: body.rotationDays,
+          spinAngle: 0,
+        };
+      }
+
+      function initializeBodiesForPreset(preset) {
+        const defs = buildPresetBodies(preset);
+        const nowSeconds = getCurrentEpochSeconds();
+        const sun = {
+          name: 'Sun',
+          mass: SUN_MASS,
+          radius: 18,
+          color: '#ffd166',
+          trailColor: '#ffd166',
+          x: 0,
+          y: 0,
+          vx: 0,
+          vy: 0,
+          trail: [],
+          parent: 'Sun',
+        };
+
+        const list = [sun];
+        const otherBodies = defs.filter(def => def.name !== 'Sun');
+
+        for (const bodyDef of otherBodies) {
+          const central = bodyDef.parent === 'Sun' ? sun : list.find(item => item.name === bodyDef.parent);
+          if (!central && bodyDef.parent !== 'Sun') {
+            continue;
+          }
+          const liveBody = placeOrbitingBody(bodyDef, central, nowSeconds);
+          list.push(liveBody);
+        }
+
+        return list;
+      }
+
+      function renderLegend() {
+        legendEl.innerHTML = '';
+        for (const body of bodies) {
+          const item = document.createElement('div');
+          item.className = 'legend-item';
+          item.innerHTML = `<span class="dot" style="background:${body.color}"></span>${body.name}`;
+          legendEl.appendChild(item);
+        }
+      }
+
+      function computeAccelerations(list) {
+        const acc = list.map(() => ({ x: 0, y: 0 }));
+        const n = list.length;
+
+        for (let i = 0; i < n; i++) {
+          for (let j = i + 1; j < n; j++) {
+            const a = list[i];
+            const b = list[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const r2 = dx * dx + dy * dy + SOFTENING * SOFTENING;
+            const invR3 = 1 / (r2 * Math.sqrt(r2));
+            const forceA = G * b.mass * invR3;
+            const forceB = G * a.mass * invR3;
+
+            acc[i].x += forceA * dx;
+            acc[i].y += forceA * dy;
+            acc[j].x -= forceB * dx;
+            acc[j].y -= forceB * dy;
+          }
+        }
+
+        return acc;
+      }
+
+      function updateSimulatedDate() {
+        const simulatedDate = new Date(SOLAR_SYSTEM_EPOCH.getTime() + simTimeSeconds * 1000);
+        const formattedDate = simulatedDate.toLocaleString([], {
+          year: 'numeric', month: 'short', day: 'numeric',
+          hour: '2-digit', minute: '2-digit', second: '2-digit'
+        });
+        simulatedDateStat.textContent = `Simulated date/time: ${formattedDate}`;
+      }
+
+      function resetSimulation() {
+        bodies = initializeBodiesForPreset(currentPreset);
+        earthViewToggle.disabled = !bodies.some(body => body.name === 'Earth');
+        earthViewToggle.title = earthViewToggle.disabled ? 'Earth view is unavailable in this preset' : 'Show apparent motion from Earth';
+        if (earthViewToggle.disabled) {
+          earthViewToggle.checked = false;
+          useEarthView = false;
+        }
+        futurePrediction = [];
+        simTimeSeconds = 0;
+        renderLegend();
+        bodiesStat.textContent = `Bodies: ${bodies.length}`;
+        const liveText = new Date(SOLAR_SYSTEM_EPOCH).toLocaleString([], {
+          year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit'
+        });
+        liveStat.textContent = `Live epoch: ${liveText}`;
+        updateSimulatedDate();
+      }
+
+      function stepSimulation() {
+        const dt = 6 * 3600 * Number(speedControl.value) / 45;
+        const oldAcc = computeAccelerations(bodies);
+
+        for (let i = 0; i < bodies.length; i++) {
+          const b = bodies[i];
+          b.x += b.vx * dt + 0.5 * oldAcc[i].x * dt * dt;
+          b.y += b.vy * dt + 0.5 * oldAcc[i].y * dt * dt;
+          b.vx += 0.5 * oldAcc[i].x * dt;
+          b.vy += 0.5 * oldAcc[i].y * dt;
+        }
+
+        const newAcc = computeAccelerations(bodies);
+
+        for (let i = 0; i < bodies.length; i++) {
+          const b = bodies[i];
+          b.vx += 0.5 * newAcc[i].x * dt;
+          b.vy += 0.5 * newAcc[i].y * dt;
+          b.trail.push({ x: b.x, y: b.y });
+          if (b.trail.length > Number(trailControl.value)) {
+            b.trail.shift();
+          }
+        }
+
+        simTimeSeconds += dt;
+        timeStat.textContent = `Simulation time: ${(simTimeSeconds / DAY).toFixed(1)} days`;
+        updateSimulatedDate();
+
+        const predictionSteps = Math.max(1, Math.round(Number(predictDaysControl.value) * DAY / dt));
+        const predictionBodies = bodies.map(body => ({ ...body, trail: body.trail.slice() }));
+        futurePrediction = [];
+
+        for (let i = 0; i < predictionSteps; i++) {
+          const acc = computeAccelerations(predictionBodies);
+          for (let j = 0; j < predictionBodies.length; j++) {
+            const b = predictionBodies[j];
+            b.x += b.vx * dt + 0.5 * acc[j].x * dt * dt;
+            b.y += b.vy * dt + 0.5 * acc[j].y * dt * dt;
+            b.vx += 0.5 * acc[j].x * dt;
+            b.vy += 0.5 * acc[j].y * dt;
+          }
+          const nextAcc = computeAccelerations(predictionBodies);
+          for (let j = 0; j < predictionBodies.length; j++) {
+            const b = predictionBodies[j];
+            b.vx += 0.5 * nextAcc[j].x * dt;
+            b.vy += 0.5 * nextAcc[j].y * dt;
+            b.trail.push({ x: b.x, y: b.y });
+          }
+          futurePrediction.push(predictionBodies.map(body => ({ x: body.x, y: body.y, color: body.color, name: body.name })));
+        }
+      }
+
+      function getDisplayPoint(body, baseScale, centerX, centerY, parentPosition = null, earthPosition = null) {
+        const earth = useEarthView
+          ? (earthPosition || bodies.find(item => item.name === 'Earth'))
+          : null;
+        const originX = earth ? earth.x : 0;
+        const originY = earth ? earth.y : 0;
+
+        if (body.parent === 'Sun') {
+          return {
+            x: centerX + (body.x - originX) * baseScale,
+            y: centerY + (body.y - originY) * baseScale
+          };
+        }
+
+        const parent = parentPosition || bodies.find(item => item.name === body.parent);
+        if (!parent) {
+          return {
+            x: centerX + (body.x - originX) * baseScale,
+            y: centerY + (body.y - originY) * baseScale
+          };
+        }
+
+        const angle = Math.atan2(body.y - parent.y, body.x - parent.x);
+        const orbitRadius = Math.max(
+          body.relativeRadius * baseScale * 220,
+          parent.radius + body.radius + 14
+        );
+        const px = centerX + (parent.x - originX) * baseScale + Math.cos(angle) * orbitRadius;
+        const py = centerY + (parent.y - originY) * baseScale + Math.sin(angle) * orbitRadius;
+
+        return { x: px, y: py };
+      }
+
+      function draw() {
+        const width = canvas.width;
+        const height = canvas.height;
+        ctx.clearRect(0, 0, width, height);
+
+        const centerX = width / 2 + viewOffsetX;
+        const centerY = height / 2 + viewOffsetY;
+        const baseScale = 1.15e-9 * (Number(zoomControl.value) / 100);
+        const earth = useEarthView ? bodies.find(item => item.name === 'Earth') : null;
+
+        for (const body of bodies) {
+          if (body.parent === 'Sun') continue;
+          const parent = bodies.find(item => item.name === body.parent);
+          if (!parent) continue;
+
+          const parentX = centerX + (parent.x - (earth ? earth.x : 0)) * baseScale;
+          const parentY = centerY + (parent.y - (earth ? earth.y : 0)) * baseScale;
+          const orbitRadius = Math.max(
+            body.relativeRadius * baseScale * 220,
+            parent.radius + body.radius + 14
+          );
+
+          ctx.beginPath();
+          ctx.arc(parentX, parentY, orbitRadius, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(190, 215, 235, 0.18)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([2, 5]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        if (showPrediction && futurePrediction.length > 0) {
+          for (let i = 0; i < bodies.length; i++) {
+            const body = bodies[i];
+            ctx.beginPath();
+            for (let j = 0; j < futurePrediction.length; j++) {
+              const frame = futurePrediction[j];
+              const point = frame[i];
+              const parentPoint = body.parent === 'Sun' ? null : frame.find(item => item.name === body.parent);
+              const earthPoint = earth ? frame.find(item => item.name === 'Earth') : null;
+              const rendered = getDisplayPoint(
+                { ...body, x: point.x, y: point.y },
+                baseScale,
+                centerX,
+                centerY,
+                parentPoint,
+                earthPoint
+              );
+              const px = rendered.x;
+              const py = rendered.y;
+              if (j === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = body.color + '88';
+            ctx.setLineDash([4, 8]);
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+        }
+
+        for (const body of bodies) {
+          const rendered = getDisplayPoint(body, baseScale, centerX, centerY, null, earth);
+          const px = rendered.x;
+          const py = rendered.y;
+
+          if (body.trail.length > 1) {
+            ctx.beginPath();
+            const parent = body.parent === 'Sun' ? null : bodies.find(item => item.name === body.parent);
+            for (let i = 0; i < body.trail.length; i++) {
+              const p = body.trail[i];
+              const parentTrail = parent && parent.trail[i] ? parent.trail[i] : parent;
+              const earthTrail = earth && earth.trail[i] ? earth.trail[i] : earth;
+              const trailPoint = getDisplayPoint(
+                { ...body, x: p.x, y: p.y },
+                baseScale,
+                centerX,
+                centerY,
+                parentTrail,
+                earthTrail
+              );
+              const tx = trailPoint.x;
+              const ty = trailPoint.y;
+              if (i === 0) ctx.moveTo(tx, ty);
+              else ctx.lineTo(tx, ty);
+            }
+            ctx.strokeStyle = body.trailColor + 'aa';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          }
+
+          const rotationPhase = (simTimeSeconds / (body.rotationDays * DAY)) * Math.PI * 2;
+          const axisLength = body.radius + 10;
+          const axisX1 = px;
+          const axisY1 = py;
+          const axisX2 = px + Math.cos(rotationPhase) * axisLength;
+          const axisY2 = py + Math.sin(rotationPhase) * axisLength;
+
+          ctx.beginPath();
+          ctx.moveTo(axisX1, axisY1);
+          ctx.lineTo(axisX2, axisY2);
+          ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(px, py, body.radius, 0, Math.PI * 2);
+          ctx.fillStyle = body.color;
+          ctx.fill();
+
+          if (showLabels) {
+            ctx.fillStyle = '#edf6ff';
+            ctx.font = '11px sans-serif';
+            ctx.fillText(body.name, px + body.radius + 6, py + 4);
+          }
+        }
+      }
+
+      function animate() {
+        if (running) {
+          stepSimulation();
+        }
+        draw();
+        requestAnimationFrame(animate);
+      }
+
+      toggleSimBtn.addEventListener('click', () => {
+        running = !running;
+        toggleSimBtn.textContent = running ? 'Pause' : 'Resume';
+      });
+
+      canvas.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0) return;
+        panPointer = { x: event.clientX, y: event.clientY };
+        canvas.setPointerCapture(event.pointerId);
+        canvas.style.cursor = 'grabbing';
+      });
+
+      canvas.addEventListener('pointermove', (event) => {
+        if (!panPointer) return;
+        const bounds = canvas.getBoundingClientRect();
+        viewOffsetX += (event.clientX - panPointer.x) * (canvas.width / bounds.width);
+        viewOffsetY += (event.clientY - panPointer.y) * (canvas.height / bounds.height);
+        panPointer = { x: event.clientX, y: event.clientY };
+      });
+
+      function stopPanning() {
+        panPointer = null;
+        canvas.style.cursor = 'grab';
+      }
+
+      canvas.addEventListener('pointerup', stopPanning);
+      canvas.addEventListener('pointercancel', stopPanning);
+
+      resetBtn.addEventListener('click', () => {
+        viewOffsetX = 0;
+        viewOffsetY = 0;
+        resetSimulation();
+      });
+
+      presetSelect.addEventListener('change', (event) => {
+        currentPreset = event.target.value;
+        resetSimulation();
+      });
+
+      speedControl.addEventListener('input', () => {
+        document.title = `Live N-Body Solar System • speed ${speedControl.value}`;
+      });
+
+      labelToggle.addEventListener('change', () => {
+        showLabels = labelToggle.checked;
+      });
+
+      predictToggle.addEventListener('change', () => {
+        showPrediction = predictToggle.checked;
+      });
+
+      liveToggle.addEventListener('change', () => {
+        useLiveState = liveToggle.checked;
+        if (useLiveState) {
+          resetSimulation();
+        }
+      });
+
+      earthViewToggle.addEventListener('change', () => {
+        useEarthView = earthViewToggle.checked;
+        viewOffsetX = 0;
+        viewOffsetY = 0;
+        futurePrediction = [];
+      });
+
+      resetSimulation();
+      requestAnimationFrame(animate);
+    </script>
+  </body>
+</html>

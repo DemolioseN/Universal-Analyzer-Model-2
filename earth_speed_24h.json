@@ -1,0 +1,14 @@
+{
+  "current_speed_kms": 2616824.6943,
+  "future_speed_kms": 2616818.0051,
+  "speed_change_kms": -6.6892,
+  "speed_change_percent": -0.0,
+  "current_acceleration_ms2": 6134.5925104261,
+  "future_acceleration_ms2": 6134.5606237068,
+  "acceleration_change_ms2": -0.0318867193,
+  "position_type": "Perihelion (closest)",
+  "position_distance_km": 147101680.0,
+  "will_speed_up": false,
+  "trend": "DECELERATING",
+  "hours_ahead": 24.0
+}

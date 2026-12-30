@@ -1,0 +1,221 @@
+{
+  "timestamp": 45.0,
+  "bodies": [
+    {
+      "name": "Mercury",
+      "color": "#8c7853",
+      "position": {
+        "x_km": -69699585.44,
+        "y_km": -3379903.65,
+        "z_km": -415299.39,
+        "distance_from_center_km": 69782723.02
+      },
+      "velocity": {
+        "x_kms": 1.8971,
+        "y_kms": -38.8298,
+        "z_kms": 0.0,
+        "speed_kms": 38.8761
+      },
+      "acceleration": {
+        "x_ms2": 27227.4797503556,
+        "y_ms2": 1320.3271961701,
+        "z_ms2": 162.2327536339,
+        "magnitude_ms2": 27259.9566567396
+      },
+      "speed_prediction": {
+        "current_speed_kms": 38.8761,
+        "future_speed_kms": 38.8774,
+        "speed_change_kms": 0.0013,
+        "speed_change_percent": 0.0,
+        "current_acceleration_ms2": 27259.9566567396,
+        "future_acceleration_ms2": 27261.365093956,
+        "acceleration_change_ms2": 1.4084372164,
+        "position_type": "Aphelion (farthest)",
+        "position_distance_km": 69782723.0,
+        "will_speed_up": true,
+        "trend": "ACCELERATING",
+        "hours_ahead": 1
+      }
+    },
+    {
+      "name": "Venus",
+      "color": "#ffc649",
+      "position": {
+        "x_km": 31858882.55,
+        "y_km": 102990437.3,
+        "z_km": 6107936.28,
+        "distance_from_center_km": 107978356.43
+      },
+      "velocity": {
+        "x_kms": -33.53,
+        "y_kms": 10.3539,
+        "z_kms": 0.0,
+        "speed_kms": 35.0923
+      },
+      "acceleration": {
+        "x_ms2": -3359.2427327332,
+        "y_ms2": -10859.4479887741,
+        "z_ms2": -644.0288840633,
+        "magnitude_ms2": 11385.3807824692
+      },
+      "speed_prediction": {
+        "current_speed_kms": 35.0923,
+        "future_speed_kms": 35.092,
+        "speed_change_kms": -0.0003,
+        "speed_change_percent": -0.0,
+        "current_acceleration_ms2": 11385.3807824692,
+        "future_acceleration_ms2": 11385.2080203177,
+        "acceleration_change_ms2": -0.1727621515,
+        "position_type": "Average distance",
+        "position_distance_km": 107978356.0,
+        "will_speed_up": false,
+        "trend": "DECELERATING",
+        "hours_ahead": 1
+      }
+    },
+    {
+      "name": "Earth",
+      "color": "#4a90e2",
+      "position": {
+        "x_km": 103229219.06,
+        "y_km": 105824020.91,
+        "z_km": 0.0,
+        "distance_from_center_km": 147834350.1
+      },
+      "velocity": {
+        "x_kms": -21.5727,
+        "y_kms": 21.0437,
+        "z_kms": 0.0,
+        "speed_kms": 30.1367
+      },
+      "acceleration": {
+        "x_ms2": -4241.2859910414,
+        "y_ms2": -4347.8962789729,
+        "z_ms2": -0.0,
+        "magnitude_ms2": 6073.93685434
+      },
+      "speed_prediction": {
+        "current_speed_kms": 30.1367,
+        "future_speed_kms": 30.1364,
+        "speed_change_kms": -0.0003,
+        "speed_change_percent": -0.0,
+        "current_acceleration_ms2": 6073.93685434,
+        "future_acceleration_ms2": 6073.8314713334,
+        "acceleration_change_ms2": -0.1053830067,
+        "position_type": "Perihelion (closest)",
+        "position_distance_km": 147834350.0,
+        "will_speed_up": false,
+        "trend": "DECELERATING",
+        "hours_ahead": 1
+      }
+    },
+    {
+      "name": "Mars",
+      "color": "#e27b58",
+      "position": {
+        "x_km": 183686699.93,
+        "y_km": 99135403.12,
+        "z_km": 3202055.35,
+        "distance_from_center_km": 208755562.9
+      },
+      "velocity": {
+        "x_kms": -12.4724,
+        "y_kms": 23.0978,
+        "z_kms": 0.0,
+        "speed_kms": 26.2502
+      },
+      "acceleration": {
+        "x_ms2": -2680.3069048972,
+        "y_ms2": -1446.5571302292,
+        "z_ms2": -46.723530153,
+        "magnitude_ms2": 3046.1050086506
+      },
+      "speed_prediction": {
+        "current_speed_kms": 26.2502,
+        "future_speed_kms": 26.2497,
+        "speed_change_kms": -0.0004,
+        "speed_change_percent": -0.0,
+        "current_acceleration_ms2": 3046.1050086506,
+        "future_acceleration_ms2": 3045.9919904595,
+        "acceleration_change_ms2": -0.1130181912,
+        "position_type": "Perihelion (closest)",
+        "position_distance_km": 208755563.0,
+        "will_speed_up": false,
+        "trend": "DECELERATING",
+        "hours_ahead": 1
+      }
+    },
+    {
+      "name": "Jupiter",
+      "color": "#c88b3a",
+      "position": {
+        "x_km": 738599970.87,
+        "y_km": 53289996.48,
+        "z_km": 1212110.89,
+        "distance_from_center_km": 740520904.44
+      },
+      "velocity": {
+        "x_kms": -0.9868,
+        "y_kms": 13.6736,
+        "z_kms": 0.0,
+        "speed_kms": 13.7091
+      },
+      "acceleration": {
+        "x_ms2": -241.4450482471,
+        "y_ms2": -17.4202630376,
+        "z_ms2": -0.3962336641,
+        "magnitude_ms2": 242.0729928936
+      },
+      "speed_prediction": {
+        "current_speed_kms": 13.7091,
+        "future_speed_kms": 13.7091,
+        "speed_change_kms": -0.0,
+        "speed_change_percent": -0.0,
+        "current_acceleration_ms2": 242.0729928936,
+        "future_acceleration_ms2": 242.0728844691,
+        "acceleration_change_ms2": -0.0001084245,
+        "position_type": "Perihelion (closest)",
+        "position_distance_km": 740520904.0,
+        "will_speed_up": false,
+        "trend": "DECELERATING",
+        "hours_ahead": 1
+      }
+    },
+    {
+      "name": "Saturn",
+      "color": "#e8d5b0",
+      "position": {
+        "x_km": 1352422786.58,
+        "y_km": 39835043.18,
+        "z_km": 1728786.99,
+        "distance_from_center_km": 1353010426.06
+      },
+      "velocity": {
+        "x_kms": -0.3,
+        "y_kms": 10.1748,
+        "z_kms": 0.0,
+        "speed_kms": 10.1792
+      },
+      "acceleration": {
+        "x_ms2": -72.4819777916,
+        "y_ms2": -2.134926107,
+        "z_ms2": -0.0926529055,
+        "magnitude_ms2": 72.5134718423
+      },
+      "speed_prediction": {
+        "current_speed_kms": 10.1792,
+        "future_speed_kms": 10.1792,
+        "speed_change_kms": -0.0,
+        "speed_change_percent": -0.0,
+        "current_acceleration_ms2": 72.5134718423,
+        "future_acceleration_ms2": 72.5134656019,
+        "acceleration_change_ms2": -6.2404e-06,
+        "position_type": "Perihelion (closest)",
+        "position_distance_km": 1353010426.0,
+        "will_speed_up": false,
+        "trend": "DECELERATING",
+        "hours_ahead": 1
+      }
+    }
+  ]
+}

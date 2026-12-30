@@ -1,0 +1,36 @@
+{
+  "name": "Mercury",
+  "color": "#8c7853",
+  "position": {
+    "x_km": 45995760.0,
+    "y_km": 0.0,
+    "z_km": 0.0,
+    "distance_from_center_km": 45995760.0
+  },
+  "velocity": {
+    "x_kms": 0.0,
+    "y_kms": 5056140.0107,
+    "z_kms": 621263.8194,
+    "speed_kms": 5094165.3429
+  },
+  "acceleration": {
+    "x_ms2": -62745.9049123665,
+    "y_ms2": -0.0,
+    "z_ms2": -0.0,
+    "magnitude_ms2": 62745.9049123665
+  },
+  "speed_prediction": {
+    "current_speed_kms": 5094165.3429,
+    "future_speed_kms": 5094157.7101,
+    "speed_change_kms": -7.6328,
+    "speed_change_percent": -0.0,
+    "current_acceleration_ms2": 62745.9049123665,
+    "future_acceleration_ms2": 62745.6770403286,
+    "acceleration_change_ms2": -0.2278720378,
+    "position_type": "Perihelion (closest)",
+    "position_distance_km": 45995760.0,
+    "will_speed_up": false,
+    "trend": "DECELERATING",
+    "hours_ahead": 1
+  }
+}

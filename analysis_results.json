@@ -1,0 +1,131 @@
+{
+  "files": {
+    "metrics.py": {
+      "classes": [
+        {
+          "name": "MetricsCalculator",
+          "methods": 3,
+          "line": 8
+        }
+      ],
+      "functions": [
+        {
+          "name": "calculate_complexity",
+          "args": 1,
+          "line": 12
+        },
+        {
+          "name": "calculate_maintainability",
+          "args": 2,
+          "line": 27
+        },
+        {
+          "name": "calculate_documentation_coverage",
+          "args": 2,
+          "line": 50
+        }
+      ],
+      "imports": [
+        "typing"
+      ],
+      "complexity": 2,
+      "file": "src/metrics.py",
+      "lines": 67
+    },
+    "analyzer.py": {
+      "classes": [
+        {
+          "name": "CodeAnalyzer",
+          "methods": 7,
+          "line": 12
+        }
+      ],
+      "functions": [
+        {
+          "name": "__init__",
+          "args": 2,
+          "line": 15
+        },
+        {
+          "name": "analyze_file",
+          "args": 2,
+          "line": 26
+        },
+        {
+          "name": "analyze_directory",
+          "args": 2,
+          "line": 51
+        },
+        {
+          "name": "_analyze_ast",
+          "args": 2,
+          "line": 71
+        },
+        {
+          "name": "_generate_summary",
+          "args": 2,
+          "line": 112
+        },
+        {
+          "name": "export_json",
+          "args": 2,
+          "line": 134
+        },
+        {
+          "name": "export_report",
+          "args": 2,
+          "line": 144
+        }
+      ],
+      "imports": [
+        "os",
+        "ast",
+        "pathlib",
+        "typing",
+        "json"
+      ],
+      "complexity": 7,
+      "file": "src/analyzer.py",
+      "lines": 167
+    },
+    "__init__.py": {
+      "classes": [],
+      "functions": [],
+      "imports": [],
+      "complexity": 0,
+      "file": "src/__init__.py",
+      "lines": 7
+    },
+    "cli.py": {
+      "classes": [],
+      "functions": [
+        {
+          "name": "create_parser",
+          "args": 0,
+          "line": 11
+        },
+        {
+          "name": "main",
+          "args": 0,
+          "line": 54
+        }
+      ],
+      "imports": [
+        "argparse",
+        "sys",
+        "pathlib",
+        "analyzer"
+      ],
+      "complexity": 7,
+      "file": "src/cli.py",
+      "lines": 98
+    }
+  },
+  "summary": {
+    "total_files": 4,
+    "total_classes": 2,
+    "total_functions": 12,
+    "total_lines": 339,
+    "errors": 0
+  }
+}
